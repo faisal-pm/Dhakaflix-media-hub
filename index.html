@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhaka-Flix Media Hub</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --accent-primary: #3b82f6;
+            --text-primary: #ffffff;
+            --text-secondary: #d1d5db;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --tv-color: #8b5cf6;
+            --movie-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+            background: var(--bg-secondary);
+            border-radius: 20px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+            margin-bottom: 10px;
+        }
+
+        .search-section {
+            background: var(--bg-secondary);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .search-btn {
+            padding: 16px 32px;
+            background: var(--accent-primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .update-db-btn {
+            padding: 12px 24px;
+            background: var(--success-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .update-db-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .update-db-btn:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-section {
+            margin-bottom: 30px;
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e3a8a 100%);
+            border: 1px solid var(--accent-primary);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+        }
+
+        .info-banner h3 {
+            color: var(--accent-primary);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .info-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .info-item strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .info-item p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .info-toggle {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .info-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+        }
+
+        .info-section.hidden {
+            display: none;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding-bottom: 50px;
+        }
+
+        .media-card {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .media-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-primary);
+        }
+
+        .card-poster {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .meta-tag {
+            padding: 4px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-backdrop.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-tertiary);
+            border: none;
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .download-all-btn {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: var(--bg-secondary);
+        }
+
+        .download-btn {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.visible {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--success-color);
+        }
+
+        .toast.error {
+            background: var(--error-color);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Dhaka-Flix</h1>
+            <p>Your Ultimate Media Discovery Hub</p>
+        </header>
+
+        <section class="info-section">
+            <div class="info-banner">
+                <h3>📋 Important Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-icon">⬇️</span>
+                        <div>
+                            <strong>JDownloader2 Required</strong>
+                            <p>Download and install JDownloader2 to use the download feature</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🌐</span>
+                        <div>
+                            <strong>Network Access Required</strong>
+                            <p>You need access to DHAKA-FLIX/SAM-FTP servers to download files</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🔄</span>
+                        <div>
+                            <strong>First Time Setup</strong>
+                            <p>Click "Update Database" before first use. Scraping takes up to 2 hours</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">📁</span>
+                        <div>
+                            <strong>How Downloads Work</strong>
+                            <p>Crawljob files download to your browser. Import them into JDownloader2</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="info-toggle" onclick="toggleInfo()">Hide Info</button>
+            </div>
+        </section>
+
+        <section class="search-section">
+            <div class="search-bar">
+                <input type="text" id="search-input" class="search-input" placeholder="Search for movies, TV shows..."
+                    autocomplete="off">
+                <button class="search-btn" onclick="performSearch()">
+                    🔍 Search
+                </button>
+            </div>
+
+            <div class="filters-grid">
+                <select id="category-filter" class="filter-select" onchange="performSearch()">
+                    <option value="">All Categories</option>
+                </select>
+                <select id="year-filter" class="filter-select" onchange="performSearch()">
+                    <option value="">All Years</option>
+                </select>
+                <select id="quality-filter" class="filter-select" onchange="performSearch()">
+                    <option value="">All Qualities</option>
+                </select>
+                <select id="sort-filter" class="filter-select" onchange="performSearch()">
+                    <option value="title_asc">Title (A-Z)</option>
+                    <option value="year_desc">Year (Newest)</option>
+                </select>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <button id="update-db-btn" class="update-db-btn" onclick="updateDatabase()">
+                    🔄 Update Database
+                </button>
+            </div>
+        </section>
+
+        <div id="results-container">
+            <div style="text-align: center; padding: 80px; color: var(--text-muted);">
+                <h3>🎬 Welcome to Dhaka-Flix</h3>
+                <p>Use the search bar above to discover amazing content</p>
+                <div
+                    style="margin-top: 30px; padding: 20px; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--accent-primary); margin-bottom: 15px;">🚀 Getting Started</h4>
+                    <div style="text-align: left; max-width: 500px; margin: 0 auto;">
+                        <p style="margin-bottom: 10px;">1. <strong>First time?</strong> Click "Update Database" above
+                        </p>
+                        <p style="margin-bottom: 10px;">2. <strong>Wait patiently</strong> - Database update takes up to
+                            2 hours</p>
+                        <p style="margin-bottom: 10px;">3. <strong>Install JDownloader2</strong> for downloads</p>
+                        <p style="margin-bottom: 0;">4. <strong>Ensure network access</strong> to DHAKA-FLIX servers</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="modal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title"></h2>
+                <div id="modal-meta"></div>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let currentResults = [];
+        let isLoading = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFilters();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+        }
+
+        async function loadFilters() {
+            try {
+                const response = await fetch('/get-filters');
+                const filters = await response.json();
+                populateSelect('category-filter', filters.categories);
+                populateSelect('year-filter', filters.years);
+                populateSelect('quality-filter', filters.qualities);
+            } catch (error) {
+                console.error('Error loading filters:', error);
+            }
+        }
+
+        function populateSelect(selectId, options) {
+            const select = document.getElementById(selectId);
+            options.forEach(option => {
+                const opt = document.createElement('option');
+                opt.value = option;
+                opt.textContent = option;
+                select.appendChild(opt);
+            });
+        }
+
+        async function performSearch() {
+            if (isLoading) return;
+
+            isLoading = true;
+            showLoading();
+
+            const params = {
+                term: document.getElementById('search-input').value.trim(),
+                category: document.getElementById('category-filter').value,
+                year: document.getElementById('year-filter').value,
+                quality: document.getElementById('quality-filter').value,
+                sort_by: document.getElementById('sort-filter').value
+            };
+
+            try {
+                const queryString = new URLSearchParams(params).toString();
+                const response = await fetch(`/search?${queryString}`);
+                const results = await response.json();
+
+                currentResults = results;
+                displayResults(results);
+
+            } catch (error) {
+                console.error('Search error:', error);
+                showError('Search failed. Please check if the server is running.');
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById('results-container');
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 80px; color: var(--text-muted);">
+                        <h3>🔍 No Results Found</h3>
+                        <p>Try adjusting your search terms or filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '<div class="results-grid" id="results-grid"></div>';
+            const grid = document.getElementById('results-grid');
+
+            results.forEach(item => {
+                const card = createMediaCard(item);
+                grid.appendChild(card);
+            });
+        }
+
+        function createMediaCard(item) {
+            const card = document.createElement('div');
+            card.className = 'media-card';
+            card.onclick = () => openModal(item);
+
+            const isTV = item.is_tv_show;
+            const seasonCount = Object.keys(item.seasons || {}).length;
+            const movieCount = (item.movies || []).length;
+            const totalFiles = seasonCount > 0 ?
+                Object.values(item.seasons).reduce((sum, season) => sum + season.total_episodes, 0) :
+                movieCount;
+
+            card.innerHTML = `
+                <div class="card-poster">
+                    ${isTV ? '📺' : '🎬'}
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">${item.title}</h3>
+                    <div class="card-meta">
+                        ${item.year ? `<span class="meta-tag">📅 ${item.year}</span>` : ''}
+                        ${item.category ? `<span class="meta-tag">📂 ${item.category}</span>` : ''}
+                        <span class="meta-tag">${isTV ? `📺 ${seasonCount} seasons` : `🎬 ${totalFiles} files`}</span>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        function openModal(item) {
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modal-title');
+            const meta = document.getElementById('modal-meta');
+            const body = document.getElementById('modal-body');
+
+            title.textContent = item.title;
+
+            const isTV = item.is_tv_show;
+            const seasonCount = Object.keys(item.seasons || {}).length;
+            const movieCount = (item.movies || []).length;
+
+            meta.innerHTML = `
+                <span>📅 ${item.year || 'Unknown Year'}</span>
+                <span>${isTV ? `📺 ${seasonCount} seasons` : `🎬 ${movieCount} files`}</span>
+                ${item.category ? `<span>📂 ${item.category}</span>` : ''}
+            `;
+
+            body.innerHTML = '';
+
+            // Get all URLs for download all button
+            let allUrls = [];
+            if (isTV && seasonCount > 0) {
+                Object.values(item.seasons).forEach(season => {
+                    season.episodes.forEach(episode => {
+                        allUrls.push(episode.url);
+                    });
+                });
+            } else if (movieCount > 0) {
+                allUrls = item.movies.map(movie => movie.url);
+            }
+
+            if (allUrls.length > 0) {
+                const downloadAllBtn = document.createElement('button');
+                downloadAllBtn.className = 'download-all-btn';
+                downloadAllBtn.textContent = `⬇️ Download All (${allUrls.length} files)`;
+                downloadAllBtn.onclick = () => downloadFiles(allUrls, `${item.title} - Complete`);
+                body.appendChild(downloadAllBtn);
+            }
+
+            // Show TV seasons
+            if (isTV && seasonCount > 0) {
+                const sortedSeasons = Object.values(item.seasons).sort((a, b) => a.season_number - b.season_number);
+
+                sortedSeasons.forEach(season => {
+                    const seasonDiv = document.createElement('div');
+                    seasonDiv.innerHTML = `
+                        <h3 style="margin: 20px 0 10px 0; color: var(--tv-color);">
+                            Season ${season.season_number} (${season.total_episodes} episodes)
+                        </h3>
+                    `;
+
+                    const seasonUrls = season.episodes.map(ep => ep.url);
+                    const seasonDownloadBtn = document.createElement('button');
+                    seasonDownloadBtn.className = 'download-btn';
+                    seasonDownloadBtn.textContent = `⬇️ Download Season ${season.season_number}`;
+                    seasonDownloadBtn.onclick = () => downloadFiles(seasonUrls, `${item.title} - Season ${season.season_number}`);
+                    seasonDiv.appendChild(seasonDownloadBtn);
+
+                    season.episodes.forEach(episode => {
+                        const episodeDiv = document.createElement('div');
+                        episodeDiv.className = 'file-item';
+
+                        const episodeTitle = episode.episode ?
+                            `S${String(season.season_number).padStart(2, '0')}E${String(episode.episode).padStart(2, '0')}` :
+                            episode.raw_name;
+
+                        episodeDiv.innerHTML = `
+                            <div>
+                                <strong>${episodeTitle}</strong>
+                                <div style="font-size: 0.8em; color: var(--text-muted);">
+                                    ${[episode.quality, episode.file_size].filter(Boolean).join(' • ')}
+                                </div>
+                            </div>
+                            <button class="download-btn" onclick="downloadFiles(['${episode.url}'], '${episodeTitle}')">
+                                ⬇️ Download
+                            </button>
+                        `;
+                        seasonDiv.appendChild(episodeDiv);
+                    });
+
+                    body.appendChild(seasonDiv);
+                });
+            }
+
+            // Show movies
+            if (movieCount > 0) {
+                const moviesDiv = document.createElement('div');
+                moviesDiv.innerHTML = '<h3 style="margin: 20px 0 10px 0;">Available Files</h3>';
+
+                item.movies.forEach(movie => {
+                    const movieDiv = document.createElement('div');
+                    movieDiv.className = 'file-item';
+                    movieDiv.innerHTML = `
+                        <div>
+                            <strong>${movie.raw_name}</strong>
+                            <div style="font-size: 0.8em; color: var(--text-muted);">
+                                ${[movie.quality, movie.file_size].filter(Boolean).join(' • ')}
+                            </div>
+                        </div>
+                        <button class="download-btn" onclick="downloadFiles(['${movie.url}'], '${movie.raw_name}')">
+                            ⬇️ Download
+                        </button>
+                    `;
+                    moviesDiv.appendChild(movieDiv);
+                });
+
+                body.appendChild(moviesDiv);
+            }
+
+            modal.classList.add('visible');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== document.getElementById('modal') && !event.target.classList.contains('modal-close')) {
+                return;
+            }
+
+            document.getElementById('modal').classList.remove('visible');
+            document.body.style.overflow = 'auto';
+        }
+
+        async function downloadFiles(urls, name = 'download') {
+            try {
+                const response = await fetch('/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ urls, name })
+                });
+
+                if (response.ok) {
+                    // Check if response is a file (DLC) or JSON error
+                    const contentType = response.headers.get('content-type');
+
+                    if (contentType && (contentType.includes('text/plain') || contentType.includes('application/octet-stream'))) {
+                        // It's a file download
+                        const blob = await response.blob();
+                        const downloadUrl = window.URL.createObjectURL(blob);
+
+                        // Create temporary download link
+                        const a = document.createElement('a');
+                        a.href = downloadUrl;
+                        a.download = `${name}.crawljob`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+
+                        // Clean up
+                        window.URL.revokeObjectURL(downloadUrl);
+
+                        showToast(`✅ Crawljob file downloaded! Import into JDownloader2`, 'success');
+                    } else {
+                        // It's a JSON response (likely an error)
+                        const result = await response.json();
+                        throw new Error(result.message || 'Download failed');
+                    }
+                } else {
+                    // Handle error response
+                    const result = await response.json();
+                    throw new Error(result.message || 'Download failed');
+                }
+            } catch (error) {
+                console.error('Download error:', error);
+                showToast('❌ Download failed', 'error');
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('results-container').innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Searching your media library...</p>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            document.getElementById('results-container').innerHTML = `
+                <div style="text-align: center; padding: 80px; color: var(--text-muted);">
+                    <h3>⚠️ Error</h3>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('visible');
+
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 4000);
+        }
+
+        // Info section toggle
+        function toggleInfo() {
+            const infoSection = document.querySelector('.info-section');
+            const toggleBtn = document.querySelector('.info-toggle');
+
+            if (infoSection.classList.contains('hidden')) {
+                infoSection.classList.remove('hidden');
+                toggleBtn.textContent = 'Hide Info';
+                localStorage.setItem('dhaka-flix-info-hidden', 'false');
+            } else {
+                infoSection.classList.add('hidden');
+                toggleBtn.textContent = 'Show Info';
+                localStorage.setItem('dhaka-flix-info-hidden', 'true');
+            }
+        }
+
+        // Check if info should be hidden on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const isHidden = localStorage.getItem('dhaka-flix-info-hidden') === 'true';
+            if (isHidden) {
+                document.querySelector('.info-section').classList.add('hidden');
+                document.querySelector('.info-toggle').textContent = 'Show Info';
+            }
+        });
+
+        // Database update function
+        async function updateDatabase() {
+            const btn = document.getElementById('update-db-btn');
+            const originalText = btn.innerHTML;
+
+            // Disable button and show loading state
+            btn.disabled = true;
+            btn.innerHTML = '🔄 Updating...';
+
+            try {
+                const response = await fetch('/update-database', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    showToast(result.message, 'success');
+                    btn.innerHTML = '✅ Update Started';
+
+                    // Reset button after 5 seconds
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = originalText;
+                    }, 5000);
+                } else {
+                    showToast(result.message || 'Failed to start database update', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error updating database:', error);
+                showToast('Error starting database update', 'error');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+            if (e.key === '/' && e.target.tagName !== 'INPUT') {
+                e.preventDefault();
+                document.getElementById('search-input').focus();
+            }
+        });
+    </script>
+</body>
+
+</html>

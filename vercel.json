@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "app_supabase.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "app_supabase.py"
+    }
+  ],
+  "functions": {
+    "app_supabase.py": {
+      "maxDuration": 30
+    }
+  },
+  "env": {
+    "FLASK_ENV": "production"
+  }
+}

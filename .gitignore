@@ -29,8 +29,12 @@ share/python-wheels/
 *.egg
 MANIFEST
 
-# Virtual environments
+# Environment variables
 .env
+.env.local
+.env.production
+
+# Virtual environments
 .venv
 env/
 venv/
